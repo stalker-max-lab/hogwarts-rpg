@@ -1,706 +1,710 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Гоґвортс RPG</title>
-<script src="https://telegram.org"></script>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-body { background: radial-gradient(circle at top, #1e2538 0%, #0d1017 100%); color: #fff; min-height: 100vh; display: flex; justify-content: center; }
-.app { width: 100%; max-width: 440px; min-height: 100vh; padding-bottom: 85px; }
-.header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); }
-.user-box { display: flex; align-items: center; gap: 8px; }
-.avatar-ico { font-size: 26px; background: rgba(255,255,255,0.1); border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; }
-.house-tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 8px; width: fit-content; }
-.tag-Gryffindor { background: #ae0001; color: #f5c518; }
-.tag-Slytherin { background: #1a472a; color: #2ed573; }
-.tag-Ravenclaw { background: #0e1a40; color: #70a1ff; border: 1px solid #4a69bd; }
-.tag-Hufflepuff { background: #ecb939; color: #111; }
-.header-right { display: flex; align-items: center; gap: 6px; }
-.badge { background: linear-gradient(135deg, #f5c518, #d49b00); color: #111; font-weight: 800; padding: 5px 10px; border-radius: 20px; font-size: 12px; }
-.menu-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px 9px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
-.tab { display: none; padding: 14px; }
-.tab.active { display: block; }
-.card { background: rgba(30,37,56,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 15px; margin-bottom: 12px; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
-h2 { font-size: 18px; color: #f5c518; margin-bottom: 6px; }
-p.sub { color: #a4b0be; font-size: 12px; margin-bottom: 10px; line-height: 1.4; }
-.btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #f5c518, #e0a800); color: #111; margin-top: 6px; }
-.btn:disabled { background: #57606f; color: #ccc; cursor: default; }
-.btn-sm { padding: 7px 10px; font-size: 11px; border-radius: 9px; border: none; font-weight: 800; cursor: pointer; background: #2ed573; color: #111; white-space: nowrap; }
-.btn-sm:disabled { background: #57606f; color: #ccc; cursor: default; }
-.btn-star { background: linear-gradient(135deg, #70a1ff, #5352ed); color: #fff; }
-.opt-btn { width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; color: #fff; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; }
-.opt-btn:disabled { opacity: 0.45; cursor: not-allowed; border-color: #ff4757; }
-.row-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 10px 12px; border-radius: 12px; margin-bottom: 7px; text-align: left; font-size: 13px; }
-.row-me { border: 1px solid #f5c518; background: rgba(245,197,24,0.12); }
-.input-box { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; font-size: 14px; margin-bottom: 8px; }
-.progress-wrap { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
-.progress-bar { height: 100%; width: 0%; background: #f5c518; transition: width 0.2s; }
-.game-selector, .lvl-bar { display: flex; gap: 5px; margin-bottom: 10px; }
-.g-tab, .lvl-btn { flex: 1; padding: 8px 4px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
-.g-tab.active, .lvl-btn.active { background: #f5c518; color: #111; }
-.quidditch-field { position: relative; width: 100%; height: 180px; background: rgba(0,0,0,0.35); border-radius: 14px; border: 1px dashed #f5c518; overflow: hidden; margin: 10px 0; }
-.snitch { position: absolute; font-size: 30px; cursor: pointer; user-select: none; transition: top 0.18s, left 0.18s; }
-.puzzle-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0; }
-.p-card { height: 48px; background: #2c354d; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; }
-.p-card.open { background: #f5c518; color: #111; }
-.pet-stage { width: 110px; height: 110px; margin: 10px auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 56px; position: relative; border: 3px solid #f5c518; transition: all 0.2s; }
-.pet-cloth { position: absolute; bottom: -4px; right: -4px; font-size: 28px; background: #151924; border-radius: 50%; padding: 2px; }
-.char-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-.char-card { background: rgba(255,255,255,0.06); border: 2px solid transparent; border-radius: 12px; padding: 10px 4px; cursor: pointer; font-size: 12px; }
-.char-card.selected { border-color: #f5c518; background: rgba(245,197,24,0.15); }
-.nav { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: #151924; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; padding: 7px 0; z-index: 20; }
-.nav button { background: none; border: none; color: #747d8c; display: flex; flex-direction: column; align-items: center; font-size: 9px; font-weight: 700; cursor: pointer; gap: 2px; }
-.nav button.active { color: #f5c518; }
-.nav button.locked { opacity: 0.45; }
-.nav span.ico { font-size: 17px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Гоґвортс RPG — Сортувальний Капелюх</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: #0e111a;
+      --card: #181d2c;
+      --card2: #22283d;
+      --gold: #d4af37;
+      --gold-light: #f7df8b;
+      --text: #f2f4f8;
+      --muted: #9aa3b8;
+      --danger: #e63946;
+      --success: #2a9d8f;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 0 78px 0;
+      background: radial-gradient(circle at top, #1b2238 0%, #0b0d14 100%);
+      color: var(--text);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(14, 17, 26, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .res-pill {
+      background: var(--card2);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .card h2, .card h3 {
+      margin: 0 0 8px 0;
+      color: var(--gold-light);
+    }
+    .btn {
+      background: linear-gradient(135deg, #d4af37, #9e7b18);
+      color: #111;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.12s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { background: #3b4054; color: #7e869c; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--card2);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #c92a2a, #8b1e1e);
+      color: #fff;
+    }
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(12, 15, 23, 0.97);
+      border-top: 1px solid rgba(212, 175, 55, 0.4);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 4px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-btn span.ico { font-size: 18px; }
+    .nav-btn.active { color: var(--gold-light); }
+    .badge-dot {
+      position: absolute;
+      top: 2px;
+      right: 12px;
+      width: 8px;
+      height: 8px;
+      background: var(--danger);
+      border-radius: 50%;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .hp-bar-wrap {
+      background: #0b0d14;
+      border-radius: 10px;
+      height: 14px;
+      overflow: hidden;
+      border: 1px solid #333;
+      margin: 6px 0;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2a9d8f, #52b788);
+      transition: width 0.25s ease;
+    }
+    .hp-bar-fill.enemy { background: linear-gradient(90deg, #e63946, #ff6b6b); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card2);
+      border: 1px solid #323954;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .item-row.done { border-color: var(--success); background: rgba(42, 157, 143, 0.15); }
+    .day-box {
+      background: var(--card2);
+      border: 1px solid #3c435e;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .day-box.today { border-color: var(--gold); background: rgba(212, 175, 55, 0.18); }
+    .day-box.claimed { opacity: 0.55; border-color: var(--success); }
+  </style>
 </head>
-<body>
-<div class="app">
-    <div class="header">
-        <div class="user-box">
-            <div class="avatar-ico" id="uAvatar">🧙‍♂️</div>
-            <div>
-                <div id="uName" style="font-weight:700; font-size:13px;">Учень</div>
-                <div id="uHouseTag" class="house-tag" style="display:none;"></div>
-            </div>
+    <!-- ЕКРАН 2: БІЙ ТА УРОКИ -->
+    <div id="scr-battle" class="screen">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 id="enemy-name">🕷️ Араґоґ</h3>
+          <span style="font-size:12px;color:var(--gold);" id="enemy-lvl">Рівень 1</span>
         </div>
-        <div class="header-right">
-            <div class="badge"><span id="uCoins">100</span> 🪙</div>
-            <button class="menu-btn" onclick="openTab('menu', null)">⚙️ Меню</button>
+        <div class="hp-bar-wrap"><div class="hp-bar-fill enemy" id="enemy-hp-bar" style="width:100%"></div></div>
+        <div style="font-size:12px;color:var(--muted);display:flex;justify-content:space-between;">
+          <span>HP ворога: <b id="enemy-hp-txt">100</b></span>
+          <span>Твоє HP: <b id="my-hp-txt">100</b></span>
         </div>
-    </div>
-    <div id="tab-hat" class="tab active">
-        <div id="q-start" class="card">
-            <div style="font-size:50px; margin-bottom:8px;">🎩</div>
-            <h2>Сортувальний Капелюх</h2>
-            <p class="sub">Пройди розподіл (10 питань), щоб отримати значок факультету, <b>+50 🪙</b> та відкрити всі розділи!</p>
-            <button class="btn" onclick="startQuiz()">Одягнути Капелюх 🎩</button>
+        <div class="hp-bar-wrap"><div class="hp-bar-fill" id="my-hp-bar" style="width:100%"></div></div>
+        <div id="battle-log" style="background:#101420;border-radius:10px;padding:8px;font-size:12px;min-height:42px;color:var(--gold-light);margin:8px 0;">
+          Обери заклинання для атаки!
         </div>
-        <div id="q-box" class="card" style="display:none;">
-            <div id="q-num" style="font-size:12px; color:#a4b0be; margin-bottom:6px;">Питання 1 з 10</div>
-            <div class="progress-wrap"><div id="q-bar" class="progress-bar"></div></div>
-            <h3 id="q-txt" style="font-size:15px; text-align:left; margin-bottom:12px;"></h3>
-            <div id="q-opts"></div>
+        <div class="grid-2" id="spells-grid"></div>
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          <button class="btn btn-secondary" onclick="useHealInBattle()">🧪 Зілля HP (<span id="bat-heal-cnt">0</span>)</button>
+          <button class="btn btn-secondary" onclick="nextEnemy()">🔄 Інший ворог</button>
         </div>
-    </div>
+      </div>
 
-    <div id="tab-games" class="tab">
-        <div class="game-selector">
-            <button class="g-tab active" onclick="showGame('duel', this)">⚡ Дуель</button>
-            <button class="g-tab" onclick="showGame('quidditch', this)">🧹 Квідич</button>
-            <button class="g-tab" onclick="showGame('puzzle', this)">🧩 Карти</button>
-        </div>
-        <div id="game-duel" class="card">
-            <h2>⚡ Дуельний Клуб</h2>
-            <div id="boss-title" style="font-size:14px; font-weight:800; color:#ff6b81;"></div>
-            <p id="boss-reward" class="sub"></p>
-            <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:bold; background:rgba(0,0,0,0.25); padding:9px; border-radius:10px; font-size:13px;">
-                <span>Ти: <span id="hp-me" style="color:#2ed573;">100</span> ❤️</span>
-                <span id="enemy-name-hp">Ворог: <span id="hp-bot" style="color:#ff4757;">100</span> ❤️</span>
-            </div>
-            <p id="duel-log" style="font-size:12px; color:#f5c518; min-height:34px; margin-bottom:8px;">Сильні заклинання мають перезарядку!</p>
-            <div id="duel-spells" style="max-height:240px; overflow-y:auto;"></div>
-        </div>
-        <div id="game-quidditch" class="card" style="display:none;">
-            <h2>🧹 Ловля Снича (5 рівнів)</h2>
-            <div class="lvl-bar" id="q-lvls">
-                <button class="lvl-btn active" onclick="setQLvl(1, this)">Рів. 1</button>
-                <button class="lvl-btn" onclick="setQLvl(2, this)">Рів. 2</button>
-                <button class="lvl-btn" onclick="setQLvl(3, this)">Рів. 3</button>
-                <button class="lvl-btn" onclick="setQLvl(4, this)">Рів. 4</button>
-                <button class="lvl-btn" onclick="setQLvl(5, this)">Рів. 5</button>
-            </div>
-            <p id="q-lvl-info" class="sub">Швидкість: Повільна | Нагорода: 7 🪙 за снич</p>
-            <div style="font-weight:bold; margin-bottom:6px; font-size:13px;">Час: <span id="q-time">10</span>с | Спіймано: <span id="q-caught">0</span></div>
-            <div class="quidditch-field"><div class="snitch" id="snitch" style="top:70px; left:140px;" onclick="catchSnitch()">🟡</div></div>
-            <button class="btn" onclick="startQuidditch()">Почати матч 🧹</button>
-        </div>
-        <div id="game-puzzle" class="card" style="display:none;">
-            <h2>🧩 Вгадай Карти (5 рівнів)</h2>
-            <div class="lvl-bar" id="p-lvls">
-                <button class="lvl-btn active" onclick="setPLvl(1, this)">Рів. 1</button>
-                <button class="lvl-btn" onclick="setPLvl(2, this)">Рів. 2</button>
-                <button class="lvl-btn" onclick="setPLvl(3, this)">Рів. 3</button>
-                <button class="lvl-btn" onclick="setPLvl(4, this)">Рів. 4</button>
-                <button class="lvl-btn" onclick="setPLvl(5, this)">Рів. 5</button>
-            </div>
-            <p id="p-lvl-info" class="sub">Карт: 6 (3 пари) | Нагорода: +30 🪙</p>
-            <div class="puzzle-grid" id="p-grid"></div>
-            <button class="btn" onclick="initPuzzle()">Почати / Перемішати 🔄</button>
-        </div>
+      <div class="card">
+        <h3>📖 Уроки магії (Відкриття заклинань)</h3>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">Відвідуй уроки, щоб вивчати нові заклинання та отримувати очки факультету.</p>
+        <button class="btn" onclick="attendLesson()">Пройти урок магії (+30 🪙 та +15 очок)</button>
+      </div>
     </div>
 
-    <div id="tab-lessons" class="tab">
-        <div class="card">
-            <h2>📚 Іспит із Заклинань</h2>
-            <p class="sub">Щоб вивчити нове заклинання, безпомилково напиши його назву за <b>12 секунд</b>!</p>
-            <div id="lesson-status" style="color:#f5c518; font-weight:bold; margin-bottom:10px; font-size:14px;"></div>
-            <div id="spell-exam-box" style="display:none; margin:10px 0;">
-                <div style="font-weight:bold; color:#70a1ff; margin-bottom:6px;">Залишилось часу: <span id="exam-time">12.0</span>с</div>
-                <div style="font-size:13px; color:#a4b0be; margin-bottom:4px;">Впиши це заклинання:</div>
-                <div id="exam-target" style="font-size:18px; font-weight:800; color:#2ed573; margin-bottom:10px; user-select:none;"></div>
-                <input type="text" id="exam-input" class="input-box" placeholder="Напиши назву заклинання..." autocomplete="off">
-                <button class="btn" onclick="checkSpellExam()">Промовити заклинання 🪄</button>
-            </div>
-            <button class="btn" id="lesson-btn" onclick="startSpellExam()">Почати іспит ✨</button>
+    <!-- ЕКРАН 3: PVP ДУЕЛІ -->
+    <div id="scr-pvp" class="screen">
+      <div class="card">
+        <h3>⚔️ Дуельний Клуб (PvP)</h3>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">Бійся з іншими чарівниками або надішли виклик другу в Telegram!</p>
+        <div style="background:var(--card2);padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;">
+          Твоя бойова міць: <b style="color:var(--gold-light);" id="pvp-power">0</b> ⚡ | Перемог: <b id="pvp-wins">0</b>
         </div>
-        <div class="card">
-            <h2>📜 Книга заклинань (12 шт.)</h2>
-            <div id="learned-list"></div>
-        </div>
+        <button class="btn" style="margin-bottom:8px;" onclick="fightRandomWizard()">🎲 Випадковий дуелянт</button>
+        <button class="btn btn-secondary" onclick="inviteFriendPvP()">🔗 Викликати друга за посиланням</button>
+        <div id="pvp-result" style="margin-top:10px;"></div>
+      </div>
     </div>
-    <div id="tab-shop" class="tab">
-        <div class="game-selector">
-            <button class="g-tab active" onclick="showShopCat('items', this)">🪄 Артефакти</button>
-            <button class="g-tab" onclick="showShopCat('petshop', this)">🐉 Улюбленці</button>
-            <button class="g-tab" onclick="showShopCat('stars', this)">⭐ За Зірки</button>
+    <!-- ЕКРАН 4: ЗІЛЛЄВАРІННЯ -->
+    <div id="scr-alchemy" class="screen">
+      <div class="card">
+        <h3>⚗️ Кабінет Зіллєваріння</h3>
+        <div style="background:var(--card2);padding:10px;border-radius:10px;font-size:12px;margin-bottom:10px;">
+          🌿 Корінь Мандрагори: <b id="ing-mandrake">0</b> &nbsp;|&nbsp;
+          🪶 Перо Фенікса: <b id="ing-phoenix">0</b> &nbsp;|&nbsp;
+          🐲 Луска Дракона: <b id="ing-scale">0</b>
+          <button class="btn btn-secondary" style="margin-top:8px;padding:7px;" onclick="buyHerbs()">Купити набір інгредієнтів (120 🪙)</button>
         </div>
-        <div id="shop-cat-items">
-            <div class="card">
-                <h2>🪄 Прокачка спорядження</h2>
-                <div class="row-item">
-                    <div><b>🪄 Чарівна паличка (Рів. <span id="wand-lvl">1</span>)</b><br><span style="font-size:11px; color:#a4b0be;">+10 шкоди за рівень</span></div>
-                    <button class="btn-sm" id="wand-btn" onclick="upgradeWand()">60 🪙</button>
-                </div>
-                <div class="row-item">
-                    <div><b>🧹 Гоночна мітла (Рів. <span id="broom-lvl">1</span>)</b><br><span style="font-size:11px; color:#a4b0be;">+3 🪙 за снич</span></div>
-                    <button class="btn-sm" id="broom-btn" onclick="upgradeBroom()">60 🪙</button>
-                </div>
-            </div>
-            <div class="card"><h2>🛒 Магічні артефакти</h2><div id="shop-items"></div></div>
-        </div>
-        <div id="shop-cat-petshop" class="card" style="display:none;">
-            <h2>🐉 Магазин Улюбленців</h2>
-            <p class="sub">Улюбленці дають потужні бонуси в дуелях та іграх!</p>
-            <div id="pet-shop-list"></div>
-        </div>
-        <div id="shop-cat-stars" class="card" style="display:none; border:1px solid #70a1ff;">
-            <h2>⭐ Магазин за Telegram Stars</h2>
-            <p class="sub">Ексклюзивні набори та Найзліший Дракон (до 10 шт.) за 20 ⭐!</p>
-            <div id="stars-shop"></div>
-        </div>
+        <div id="alchemy-list"></div>
+      </div>
     </div>
 
-    <div id="tab-pets" class="tab">
-        <div class="card">
-            <h2>🐾 Мої Улюбленці та Гардероб</h2>
-            <div id="no-pets-msg" class="sub">У тебе ще немає улюбленців. Купи першого у вкладці <b>Магазин → Улюбленці</b>!</div>
-            <div id="pet-customizer" style="display:none;">
-                <div id="pet-selector" class="game-selector" style="flex-wrap:wrap;"></div>
-                <div class="pet-stage" id="pet-preview"><span id="pet-emoji">🦉</span><span class="pet-cloth" id="pet-cloth-ico"></span></div>
-                <div id="pet-bonus-txt" style="color:#2ed573; font-weight:bold; font-size:13px; margin-bottom:10px;"></div>
-                <input type="text" id="pet-name-in" class="input-box" placeholder="Придумай ім'я улюбленцю..." maxlength="18">
-                <button class="btn-sm" style="width:100%; margin-bottom:12px;" onclick="savePetName()">Зберегти ім'я ✅</button>
-                <div style="text-align:left; font-size:12px; color:#a4b0be; margin-bottom:4px;">🎨 Колір магічної аури:</div>
-                <div class="game-selector">
-                    <button class="g-tab" style="background:#ae0001;" onclick="setPetColor('#ae0001')">Червоний</button>
-                    <button class="g-tab" style="background:#2ed573; color:#111;" onclick="setPetColor('#2ed573')">Смарагд</button>
-                    <button class="g-tab" style="background:#3742fa;" onclick="setPetColor('#3742fa')">Синій</button>
-                    <button class="g-tab" style="background:#9b59b6;" onclick="setPetColor('#9b59b6')">Фіолет</button>
-                </div>
-                <div style="text-align:left; font-size:12px; color:#a4b0be; margin-bottom:4px;">👕 Одяг для улюбленця:</div>
-                <div id="pet-clothes-list"></div>
-            </div>
-        </div>
+    <!-- ЕКРАН 5: АЧІВКИ ТА КУБОК ФАКУЛЬТЕТІВ -->
+    <div id="scr-rank" class="screen">
+      <div class="card">
+        <h3>🏅 Кубок Факультетів</h3>
+        <div id="houses-board"></div>
+      </div>
+      <div class="card">
+        <h3>📊 Рейтинг Чарівників</h3>
+        <div id="players-board"></div>
+      </div>
+      <div class="card">
+        <h3>🏆 Досягнення (Ачівки)</h3>
+        <div id="ach-list"></div>
+      </div>
     </div>
-
-    <div id="tab-rank" class="tab">
-        <div class="card">
-            <h2>🏆 Рейтинг Чарівників</h2>
-            <div id="rank-list"></div>
+    <!-- ЕКРАН 6: МАГАЗИН ТА TELEGRAM STARS -->
+    <div id="scr-shop" class="screen">
+      <div class="card">
+        <h3>🪄 Крамниця за Ґалеони</h3>
+        <div class="item-row">
+          <div><b>⚡ Покращити паличку</b><br><small style="color:var(--muted);">+10 до сили заклинань</small></div>
+          <button class="btn" style="width:auto;" onclick="upgradeWand()">200 🪙</button>
         </div>
-    </div>
-
-    <div id="tab-menu" class="tab">
-        <div class="card">
-            <h2>🧙‍♂️ Вибір Персонажа</h2>
-            <div class="char-grid" id="char-grid"></div>
-            <input type="text" id="name-input" class="input-box" placeholder="Змінити своє ім'я..." maxlength="20">
-            <button class="btn" onclick="changeName()">Зберегти профіль ✅</button>
+        <div class="item-row">
+          <div><b>🦉 Полярна Сова</b><br><small style="color:var(--muted);">+5 до атаки у кожному бою</small></div>
+          <button class="btn" style="width:auto;" onclick="buyPet('p_owl', '🦉 Полярна Сова', 500)">500 🪙</button>
         </div>
-        <div class="card">
-            <h2>🎁 Щоденний бонус та Статистика</h2>
-            <button class="btn" style="margin-bottom:12px;" onclick="claimDaily()">🎁 Забрати щоденні +100 🪙</button>
-            <div id="menu-stats" style="text-align:left; font-size:13px; line-height:1.7;"></div>
+        <div class="item-row">
+          <div><b>🔥 Фенікс Фоукс</b><br><small style="color:var(--muted);">+15 до атаки та лікування</small></div>
+          <button class="btn" style="width:auto;" onclick="buyPet('p_phoenix', '🔥 Фенікс Фоукс', 1500)">1500 🪙</button>
         </div>
+      </div>
+
+      <div class="card">
+        <h3>⭐ Магічна Крамниця (Telegram Stars)</h3>
+        <div class="item-row">
+          <div><b>🐉 Найзліший Дракон (+1)</b><br><small style="color:var(--muted);">Легендарний улюбленець (+40 атаки)</small></div>
+          <button class="btn" style="width:auto;" onclick="buyStarsPack('s_dragon', 20)">20 ⭐</button>
+        </div>
+        <div class="item-row">
+          <div><b>💰 Мішок Ґалеонів</b><br><small style="color:var(--muted);">+3 000 🪙 на рахунок</small></div>
+          <button class="btn" style="width:auto;" onclick="buyStarsPack('s_pouch', 35)">35 ⭐</button>
+        </div>
+        <div class="item-row">
+          <div><b>🧰 Скарбниця Ґрінґотс</b><br><small style="color:var(--muted);">+15 000 🪙 на рахунок</small></div>
+          <button class="btn" style="width:auto;" onclick="buyStarsPack('s_chest', 90)">90 ⭐</button>
+        </div>
+        <div class="item-row">
+          <div><b>⭐ VIP-Статус Назавжди</b><br><small style="color:var(--muted);">+500 🪙 та подвійні нагороди</small></div>
+          <button class="btn" style="width:auto;" onclick="buyStarsPack('s_vip', 100)">100 ⭐</button>
+        </div>
+        <div class="item-row">
+          <div><b>📖 Всі 12 Заклинань</b><br><small style="color:var(--muted);">Миттєво відкриває всю магію</small></div>
+          <button class="btn" style="width:auto;" onclick="buyStarsPack('s_spells', 150)">150 ⭐</button>
+        </div>
+        <div class="item-row">
+          <div><b>👑 Набір Дамблдора</b><br><small style="color:var(--muted);">+60 000 🪙, VIP та +10 паличка</small></div>
+          <button class="btn" style="width:auto;" onclick="buyStarsPack('s_mega', 300)">300 ⭐</button>
+        </div>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <button class="btn btn-secondary" style="font-size:12px;" onclick="toggleCreatorMode()">🔑 Режим Творця (У)</button>
+      </div>
     </div>
+  </div>
 
-    <div class="nav">
-        <button class="active" id="nav-hat" onclick="openTab('hat', this)"><span class="ico">🎩</span><span>Капелюх</span></button>
-        <button class="locked" id="nav-games" onclick="openTab('games', this)"><span class="ico">🔒</span><span>Ігри</span></button>
-        <button class="locked" id="nav-lessons" onclick="openTab('lessons', this)"><span class="ico">🔒</span><span>Уроки</span></button>
-        <button class="locked" id="nav-shop" onclick="openTab('shop', this)"><span class="ico">🔒</span><span>Магазин</span></button>
-        <button class="locked" id="nav-pets" onclick="openTab('pets', this)"><span class="ico">🔒</span><span>Улюбленці</span></button>
-        <button class="locked" id="nav-rank" onclick="openTab('rank', this)"><span class="ico">🔒</span><span>Рейтинг</span></button>
-    </div>
-</div>
-<script>
-const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : { expand: function(){}, initDataUnsafe: {} };
-tg.expand();
-
-let defaultName = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.first_name : "Юний Чарівник";
-
-let db = JSON.parse(localStorage.getItem('hp_game_v11')) || {
-    customName: defaultName, avatar: "🧙‍♂️", coins: 100, houseKey: null, wand: 1, broom: 1,
-    items: [], pets: {}, dragonCount: 0, activePet: null, petClothes: [], daily: 0, lastLesson: 0, lessonsDone: 0, bossIdx: 0, vip: false, isAdmin: false
-};
-
-const chars = [
-    { ico: "🧙‍♂️", name: "Учень" }, { ico: "🧙‍♀️", name: "Чарівниця" },
-    { ico: "⚡", name: "Обраний" }, { ico: "🛡️", name: "Аврор" },
-    { ico: "🔮", name: "Архімаг" }, { ico: "🧛", name: "Темний Маг" }
-];
-
-const hInfo = {
-    Gryffindor: { name: "🦁 Ґрифіндор", desc: "Твоя паличка: гостролист і перо фенікса, 11 дюймів!" },
-    Slytherin: { name: "🐍 Слизерин", desc: "Твоя паличка: тис і жила дракона, 13 дюймів!" },
-    Ravenclaw: { name: "🦅 Рейвенклов", desc: "Твоя паличка: виноградна лоза і волосся єдинорога, 10 дюймів!" },
-    Hufflepuff: { name: "🦡 Гафелпаф", desc: "Твоя паличка: ясен і волосся єдинорога, 12 дюймів!" }
-};
-
-const bosses = [
-    { name: "Невіл Лонґботом", hp: 100, dmg: 12, coins: 150, reward: 35 },
-    { name: "Драко Мелфой", hp: 200, dmg: 16, coins: 280, reward: 50 },
-    { name: "Рон Візлі", hp: 300, dmg: 20, coins: 420, reward: 70 },
-    { name: "Герміона Ґрейнджер", hp: 400, dmg: 24, coins: 600, reward: 95 },
-    { name: "Гаррі Поттер", hp: 500, dmg: 28, coins: 820, reward: 120 },
-    { name: "Седрік Діґорі", hp: 600, dmg: 32, coins: 1050, reward: 150 },
-    { name: "Луна Лавґуд", hp: 700, dmg: 36, coins: 1300, reward: 190 },
-    { name: "Сіріус Блек", hp: 800, dmg: 40, coins: 1650, reward: 240 },
-    { name: "Белатриса Лестранж", hp: 900, dmg: 45, coins: 2100, reward: 300 },
-    { name: "Северус Снейп", hp: 1000, dmg: 50, coins: 2600, reward: 380 },
-    { name: "Ґелерт Ґріндельвальд", hp: 1100, dmg: 56, coins: 3300, reward: 480 },
-    { name: "Лорд Волдеморт", hp: 1200, dmg: 62, coins: 4200, reward: 650 },
-    { name: "Албус Дамблдор", hp: 10000, dmg: 75, coins: 5500, reward: 3000 },
-    { name: "👑 Повелитель Магії (ТИТАН)", hp: 1000000000, dmg: 0, coins: 999999, reward: 500000 }
-];
-const allSpells = [
-    { id: "exp", lvl: 0, name: "🔥 Експеліармус", dmg: 22, cd: 0, desc: "Без перезарядки" },
-    { id: "heal", lvl: 0, name: "💚 Епіскеї", dmg: 0, cd: 2, desc: "Лікування (перезарядка 2 ходи)" },
-    { id: "lev", lvl: 1, name: "🪶 Вінґардіум Левіоса", dmg: 38, cd: 1, desc: "Перезарядка: 1 хід" },
-    { id: "acc", lvl: 2, name: "🧲 Акціо Депульсо", dmg: 55, cd: 1, desc: "Перезарядка: 1 хід" },
-    { id: "inc", lvl: 3, name: "🔥 Інсендіо", dmg: 80, cd: 2, desc: "Перезарядка: 2 ходи" },
-    { id: "gla", lvl: 4, name: "🧊 Ґлаціус", dmg: 110, cd: 2, desc: "Перезарядка: 2 ходи" },
-    { id: "con", lvl: 5, name: "💥 Конфрінґо", dmg: 150, cd: 3, desc: "Перезарядка: 3 ходи" },
-    { id: "bom", lvl: 6, name: "💣 Бомбарда Максима", dmg: 200, cd: 3, desc: "Перезарядка: 3 ходи" },
-    { id: "pat", lvl: 7, name: "🦌 Експекто Патронум", dmg: 270, cd: 4, desc: "Перезарядка: 4 ходи" },
-    { id: "sec", lvl: 8, name: "⚔️ Сектумсемпра", dmg: 360, cd: 4, desc: "Перезарядка: 4 ходи" },
-    { id: "cru", lvl: 9, name: "⚡ Круціо", dmg: 500, cd: 5, desc: "Перезарядка: 5 ходів" },
-    { id: "ava", lvl: 10, name: "💀 Авада Кедавра", dmg: 250000000, cd: 3, desc: "Перезарядка: 3 ходи" }
-];
-
-const catalog = [
-    { id: 'frog', name: '🐸 Шоколадна жаба', desc: '+30 макс. ❤️', price: 40, hp: 30 },
-    { id: 'beans', name: '🍬 Цукерки Берті Боттс', desc: 'Лікування +50% ❤️', price: 70 },
-    { id: 'owl', name: '🦉 Сова Гедвіґа', desc: '+15 🪙 за кожну гру', price: 150, coinBonus: 15 },
-    { id: 'felix', name: '🧪 Зілля Фелікс Феліціс', desc: '25% шанс x2 криту', price: 300 },
-    { id: 'map', name: '📜 Карта Мародерів', desc: 'Підсвітка карт у пазлі', price: 360 },
-    { id: 'cloak', name: '🧥 Мантія-невидимка', desc: '30% шанс ухилитися', price: 600 },
-    { id: 'sword', name: '🗡️ Меч Ґрифіндора', desc: '+50 шкоди та +100 ❤️', price: 1000, dmg: 50, hp: 100 },
-    { id: 'stone', name: '💎 Філософський Камінь', desc: 'Вампіризм 15% від удару', price: 1800 },
-    { id: 'elder', name: '🪄 Бузинова Паличка', desc: '+180 шкоди в дуелі!', price: 3500, dmg: 180 }
-];
-
-const petCatalog = [
-    { id: 'p_rat', ico: '🐀', name: 'Скеберс (Щур)', desc: '+20 🪙 за кожну перемогу', price: 1000, coinBonus: 20 },
-    { id: 'p_cat', ico: '🐈‍⬛', name: 'Криволапик (Кіт)', desc: '+40 шкоди та +80 ❤️', price: 3500, dmg: 40, hp: 80 },
-    { id: 'p_niff', ico: '🦔', name: 'Нюхлер (Звірятко)', desc: '+75 🪙 за кожну перемогу!', price: 8000, coinBonus: 75 },
-    { id: 'p_hippo', ico: '🦅', name: 'Бакбик (Гіпогриф)', desc: '+120 шкоди та +250 ❤️', price: 18000, dmg: 120, hp: 250 },
-    { id: 'p_basil', ico: '🐍', name: 'Василіск Слизерина', desc: '+280 шкоди та +500 ❤️', price: 32000, dmg: 280, hp: 500 },
-    { id: 'p_phoen', ico: '🔥', name: 'Фенікс Фоукс', desc: '+450 шкоди, +900 ❤️ та +150 🪙', price: 50000, dmg: 450, hp: 900, coinBonus: 150 },
-    { id: 'p_evil_dragon', ico: '🐉', name: 'НАЙЗЛІШИЙ ДРАКОН (до 10 шт)', desc: '+1000 шкоди та +2000 ❤️ за кожного!', stars: 20, dmg: 1000, hp: 2000, coinBonus: 300 }
-];
-
-const clothesList = [
-    { id: 'c_scarf', ico: '🧣', name: 'Шарф Гоґвортсу', price: 200 },
-    { id: 'c_glasses', ico: '👓', name: 'Окуляри Гаррі', price: 450 },
-    { id: 'c_hat', ico: '🎩', name: 'Чарівний Капелюх', price: 900 },
-    { id: 'c_crown', ico: '👑', name: 'Золота Корона', price: 2500 }
-];
-
-const starPacks = [
-    { id: 's_dragon', name: '🐉 НАЙЗЛІШИЙ ДРАКОН (+1 шт)', desc: 'Збери 10 драконів для перемоги над Титаном!', stars: 20 },
-    { id: 's_pouch', name: '💰 Мішок Ґалеонів (+3 000 🪙)', desc: 'Вистачить на першого улюбленця!', stars: 35 },
-    { id: 's_chest', name: '🧰 Скарбниця Ґрінґотс (+15 000 🪙)', desc: 'Величезний запас монет', stars: 90 },
-    { id: 's_vip', name: '⭐ VIP-Статус Назавжди', desc: 'Значок ⭐ та x2 нагороди в усіх іграх', stars: 100 },
-    { id: 's_spells', name: '📖 Всі 12 Заклинань Одразу', desc: 'Миттєво відкриває Авада Кедавру!', stars: 150 },
-    { id: 's_mega', name: '👑 Набір Дамблдора (+60 000 🪙)', desc: 'Достатньо на Фенікса за 50 000 🪙!', stars: 300 }
-];
-
-let spellCooldowns = {};
-function save() { localStorage.setItem('hp_game_v11', JSON.stringify(db)); renderAll(); }
-
-function getStats() {
-    let hp = 100, dmg = db.wand * 10, coinBonus = 0;
-    catalog.forEach(function(it) {
-        if (db.items.includes(it.id)) { if (it.hp) hp += it.hp; if (it.dmg) dmg += it.dmg; if (it.coinBonus) coinBonus += it.coinBonus; }
-    });
-    if (db.activePet && db.pets[db.activePet]) {
-        let pObj = petCatalog.find(function(x) { return x.id === db.activePet; });
-        if (pObj && pObj.id !== 'p_evil_dragon') { hp += pObj.hp || 0; dmg += pObj.dmg || 0; coinBonus += pObj.coinBonus || 0; }
-    }
-    let dCount = db.dragonCount || 0;
-    hp += dCount * 2000;
-    dmg += dCount * 1000;
-    coinBonus += dCount * 300;
-    return { hp: hp, dmg: dmg, coinBonus: coinBonus };
-}
-
-function getCurrentBoss() { return bosses[Math.min(db.bossIdx, bosses.length - 1)]; }
-
-function renderAll() {
-    let st = getStats();
-    document.getElementById('uCoins').innerText = db.coins;
-    document.getElementById('uAvatar').innerText = db.avatar;
-    document.getElementById('uName').innerText = (db.vip ? "⭐ " : "") + db.customName;
-
-    if (db.houseKey) {
-        let tag = document.getElementById('uHouseTag');
-        tag.style.display = 'inline-block'; tag.className = 'house-tag tag-' + db.houseKey; tag.innerText = hInfo[db.houseKey].name;
-        ['games','lessons','shop','pets','rank'].forEach(function(t, idx) {
-            let icons = ['🎮','📚','🛒','🐉','🏆'];
-            let b = document.getElementById('nav-' + t); b.classList.remove('locked'); b.querySelector('.ico').innerText = icons[idx];
-        });
-        document.getElementById('nav-hat').style.display = 'none';
-        if (document.getElementById('tab-hat').classList.contains('active')) openTab('games', document.getElementById('nav-games'));
+  <!-- НИЖНЯ НАВІГАЦІЯ -->
+  <nav class="nav-bar">
+    <button class="nav-btn active" onclick="switchTab('home', this)"><span class="ico">🏰</span>Головна<span class="badge-dot" id="dot-daily" style="display:none;"></span></button>
+    <button class="nav-btn" onclick="switchTab('battle', this)"><span class="ico">🪄</span>Бій</button>
+    <button class="nav-btn" onclick="switchTab('pvp', this)"><span class="ico">⚔️</span>PvP</button>
+    <button class="nav-btn" onclick="switchTab('alchemy', this)"><span class="ico">⚗️</span>Зілля</button>
+    <button class="nav-btn" onclick="switchTab('rank', this)"><span class="ico">🏆</span>Кубок</button>
+    <button class="nav-btn" onclick="switchTab('shop', this)"><span class="ico">⭐</span>Крамниця</button>
+  </nav>
+  <script>
+    const webapp = window.Telegram && window.Telegram.WebApp;
+    if (webapp) {
+      webapp.ready();
+      webapp.expand();
     }
 
-    let b = getCurrentBoss();
-    document.getElementById('boss-title').innerText = "Суперник #" + (Math.min(db.bossIdx + 1, bosses.length)) + ": " + b.name;
-    document.getElementById('boss-reward').innerText = "HP ворога: " + b.hp + " ❤️ | Нагорода: +" + b.reward + " 🪙";
-    document.getElementById('enemy-name-hp').innerHTML = b.name.split(" ") + ': <span id="hp-bot" style="color:#ff4757;">' + botHp + '</span> ❤️';
+    const defaultDb = {
+      name: (webapp && webapp.initDataUnsafe && webapp.initDataUnsafe.user && webapp.initDataUnsafe.user.first_name) || "Учень Гоґвортсу",
+      house: "",
+      coins: 150,
+      wand: 1,
+      lessonsDone: 0,
+      vip: false,
+      isAdmin: false,
+      dragonCount: 0,
+      pets: {},
+      activePet: "",
+      dailyDay: 1,
+      lastDaily: "",
+      ing: { mandrake: 3, phoenix: 1, scale: 1 },
+      potions: { heal: 1, felix: 0, dragonElixir: 0 },
+      potionsBrewed: 0,
+      wins: 0,
+      housePoints: 50,
+      claimedAch: {}
+    };
 
-    const duelDiv = document.getElementById('duel-spells');
-    const bookDiv = document.getElementById('learned-list');
-    duelDiv.innerHTML = ''; bookDiv.innerHTML = '';
-    allSpells.forEach(function(sp) {
-        if (db.lessonsDone >= sp.lvl) {
-            let fullDmg = sp.dmg > 0 ? (sp.dmg + st.dmg) : 0;
-            let cdLeft = spellCooldowns[sp.id] || 0;
-            let rightTxt = cdLeft > 0 ? ("⏳ " + cdLeft + " хід") : (fullDmg > 0 ? ("-" + fullDmg + " ❤️") : "+❤️");
-            duelDiv.innerHTML += '<button class="opt-btn" ' + (cdLeft > 0 ? 'disabled' : '') + ' onclick="castSpell(\'' + sp.id + '\')"><span>' + sp.name + '</span><b>' + rightTxt + '</b></button>';
-            bookDiv.innerHTML += '<div class="row-item"><div><b>' + sp.name + '</b><br><span style="font-size:11px;color:#2ed573;">' + sp.desc + '</span></div><span>✅</span></div>';
-        } else {
-            bookDiv.innerHTML += '<div class="row-item" style="opacity:0.5;"><div><b>🔒 ' + sp.name + '</b><br><span style="font-size:11px;">Урок ' + sp.lvl + ' (' + sp.desc + ')</span></div><span>⏳</span></div>';
+    let db = Object.assign({}, defaultDb, JSON.parse(localStorage.getItem("hogwarts_rpg_v2") || "{}"));
+    db.ing = Object.assign({}, defaultDb.ing, db.ing || {});
+    db.potions = Object.assign({}, defaultDb.potions, db.potions || {});
+    db.pets = db.pets || {};
+    db.claimedAch = db.claimedAch || {};
+
+    function save() {
+      localStorage.setItem("hogwarts_rpg_v2", JSON.stringify(db));
+      updateUI();
+    }
+    const ALL_SPELLS = [
+      { id: "sp1", name: "✨ Люмос", dmg: 14, req: 0 },
+      { id: "sp2", name: "💨 Вінг. Левіоса", dmg: 20, req: 1 },
+      { id: "sp3", name: "🛡️ Протего", dmg: 26, req: 2 },
+      { id: "sp4", name: "⚡ Експеліармус", dmg: 34, req: 3 },
+      { id: "sp5", name: "🔥 Інсендіо", dmg: 42, req: 4 },
+      { id: "sp6", name: "❄️ Глаціус", dmg: 50, req: 5 },
+      { id: "sp7", name: "💥 Бомбарда", dmg: 60, req: 6 },
+      { id: "sp8", name: "💫 Ступефай", dmg: 72, req: 7 },
+      { id: "sp9", name: "🦌 Експекто Патронум", dmg: 85, req: 8 },
+      { id: "sp10", name: "⚔️ Сектумсемпра", dmg: 100, req: 9 },
+      { id: "sp11", name: "🌪️ Фієндфайр", dmg: 120, req: 10 },
+      { id: "sp12", name: "💀 Авада Кедавра", dmg: 160, req: 11 }
+    ];
+
+    const ENEMIES = [
+      { name: "🕷️ Араґоґ", maxHp: 90, atk: 8, rew: 40 },
+      { name: "👹 Гірський Троль", maxHp: 140, atk: 13, rew: 65 },
+      { name: "👻 Дементор", maxHp: 210, atk: 18, rew: 100 },
+      { name: "🐍 Василіск", maxHp: 320, atk: 24, rew: 160 },
+      { name: "🧙‍♂️ Пожирач Смерті", maxHp: 450, atk: 30, rew: 240 },
+      { name: "🩸 Лорд Волдеморт", maxHp: 700, atk: 42, rew: 500 }
+    ];
+
+    let enemyIdx = 0;
+    let enemyHp = ENEMIES[0].maxHp;
+    let myMaxHp = 100;
+    let myHp = 100;
+
+    function getPetBonus() {
+      if (db.activePet === "p_evil_dragon") return 40 + (db.dragonCount || 1) * 10;
+      if (db.activePet === "p_phoenix") return 15;
+      if (db.activePet === "p_owl") return 5;
+      return 0;
+    }
+
+    function castSpell(spIdx) {
+      const sp = ALL_SPELLS[spIdx];
+      const enemy = ENEMIES[enemyIdx];
+      const dmg = sp.dmg + (db.wand - 1) * 10 + getPetBonus();
+      enemyHp = Math.max(0, enemyHp - dmg);
+      let log = `Ти використав ${sp.name} і завдав ${dmg} шкоди! `;
+
+      if (enemyHp <= 0) {
+        const mult = db.vip ? 2 : 1;
+        const gold = enemy.rew * mult;
+        db.coins += gold;
+        db.housePoints += 20;
+        if (Math.random() > 0.55) db.ing.mandrake++;
+        if (Math.random() > 0.8) db.ing.phoenix++;
+        log += `🎉 ${enemy.name} переможений! +${gold} 🪙 та +20 очок!`;
+        myHp = myMaxHp;
+        enemyIdx = (enemyIdx + 1) % ENEMIES.length;
+        enemyHp = ENEMIES[enemyIdx].maxHp;
+      } else {
+        myHp = Math.max(0, myHp - enemy.atk);
+        log += `${enemy.name} атакує у відповідь (-${enemy.atk} HP).`;
+        if (myHp <= 0) {
+          log += ` 💀 Ти втратив свідомість, але мадам Помфрі вилікувала тебе!`;
+          myHp = myMaxHp;
+          enemyHp = enemy.maxHp;
         }
-    });
-
-    let canLesson = (Date.now() - db.lastLesson >= 86400000);
-    let lBtn = document.getElementById('lesson-btn');
-    if (db.lessonsDone >= 10) { document.getElementById('lesson-status').innerText = "🎓 Усі 12 заклинань вивчено!"; lBtn.disabled = true; lBtn.innerText = "Курс завершено ✅"; }
-    else if (canLesson || db.isAdmin) { document.getElementById('lesson-status').innerText = "✨ Урок №" + (db.lessonsDone + 1) + ": " + allSpells[db.lessonsDone + 2].name; lBtn.disabled = false; lBtn.innerText = "Почати іспит ✨"; }
-    else { let hrs = Math.ceil((86400000 - (Date.now() - db.lastLesson)) / 3600000); document.getElementById('lesson-status').innerText = "⏳ Наступний урок через ~" + hrs + " год."; lBtn.disabled = true; lBtn.innerText = "На сьогодні пройдено"; }
-
-    document.getElementById('wand-lvl').innerText = db.wand; document.getElementById('wand-btn').innerText = "Апгрейд (" + (db.isAdmin ? 0 : db.wand * 60) + " 🪙)";
-    document.getElementById('broom-lvl').innerText = db.broom; document.getElementById('broom-btn').innerText = "Апгрейд (" + (db.isAdmin ? 0 : db.broom * 60) + " 🪙)";
-    const shopDiv = document.getElementById('shop-items'); shopDiv.innerHTML = '';
-    catalog.forEach(function(it) {
-        let has = db.items.includes(it.id);
-        let pTxt = db.isAdmin ? "0 🪙" : (it.price + " 🪙");
-        shopDiv.innerHTML += '<div class="row-item"><div><b>' + it.name + '</b><br><span style="color:#2ed573;font-size:11px;">' + it.desc + '</span></div>' +
-        '<button class="btn-sm" ' + (has ? 'disabled' : '') + ' onclick="buyShop(\'' + it.id + '\',' + it.price + ')">' + (has ? 'Є ✓' : pTxt) + '</button></div>';
-    });
-    const petShopDiv = document.getElementById('pet-shop-list'); petShopDiv.innerHTML = '';
-    petCatalog.forEach(function(p) {
-        let isDragon = (p.id === 'p_evil_dragon');
-        let owned = isDragon ? ((db.dragonCount || 0) >= 10) : !!db.pets[p.id];
-        let label = isDragon ? ((db.dragonCount || 0) + '/10 ⭐') : (owned ? 'Твій ✓' : (db.isAdmin ? '0 🪙' : p.price + ' 🪙'));
-        let btnHtml = isDragon
-            ? '<button class="btn-sm btn-star" ' + (owned ? 'disabled' : '') + ' onclick="buyStarsPack(\'s_dragon\', 20)">' + label + '</button>'
-            : '<button class="btn-sm" ' + (owned ? 'disabled' : '') + ' onclick="buyPet(\'' + p.id + '\',' + p.price + ')">' + label + '</button>';
-        petShopDiv.innerHTML += '<div class="row-item"><div><b>' + p.ico + ' ' + p.name + '</b><br><span style="color:#f5c518;font-size:11px;">' + p.desc + '</span></div>' + btnHtml + '</div>';
-    });
-
-    const starsDiv = document.getElementById('stars-shop'); starsDiv.innerHTML = '';
-    starPacks.forEach(function(si) {
-        starsDiv.innerHTML += '<div class="row-item"><div><b>' + si.name + '</b><br><span style="color:#a4b0be;font-size:11px;">' + si.desc + '</span></div>' +
-        '<button class="btn-sm btn-star" onclick="buyStarsPack(\'' + si.id + '\',' + si.stars + ')">' + (db.isAdmin ? '0 ⭐' : si.stars + ' ⭐') + '</button></div>';
-    });
-
-    let ownedIds = Object.keys(db.pets);
-    if (ownedIds.length > 0) {
-        document.getElementById('no-pets-msg').style.display = 'none';
-        document.getElementById('pet-customizer').style.display = 'block';
-        if (!db.activePet || !db.pets[db.activePet]) db.activePet = ownedIds;
-        
-        const selDiv = document.getElementById('pet-selector'); selDiv.innerHTML = '';
-        ownedIds.forEach(function(pid) {
-            let pBase = petCatalog.find(function(x) { return x.id === pid; });
-            let pData = db.pets[pid];
-            selDiv.innerHTML += '<button class="g-tab ' + (db.activePet === pid ? 'active' : '') + '" onclick="selectPet(\'' + pid + '\')">' + pBase.ico + ' ' + pData.name + '</button>';
-        });
-
-        let curBase = petCatalog.find(function(x) { return x.id === db.activePet; });
-        let curData = db.pets[db.activePet];
-        let stage = document.getElementById('pet-preview');
-        stage.style.background = curData.color || '#1f2638';
-        stage.style.boxShadow = '0 0 25px ' + (curData.color || '#f5c518');
-        document.getElementById('pet-emoji').innerText = curBase.ico;
-        document.getElementById('pet-cloth-ico').innerText = curData.cloth || '';
-        document.getElementById('pet-bonus-txt').innerText = "Активний бонус: " + curBase.desc;
-
-        const clDiv = document.getElementById('pet-clothes-list'); clDiv.innerHTML = '';
-        clothesList.forEach(function(cl) {
-            let hasCl = db.petClothes.includes(cl.id);
-            let equipped = curData.cloth === cl.ico;
-            let clPrice = db.isAdmin ? '0 🪙' : (cl.price + ' 🪙');
-            clDiv.innerHTML += '<div class="row-item"><span>' + cl.ico + ' <b>' + cl.name + '</b></span>' +
-            '<button class="btn-sm" onclick="handleCloth(\'' + cl.id + '\',\'' + cl.ico + '\',' + cl.price + ')">' + (equipped ? 'Одягнено ✓' : (hasCl ? 'Одягнути' : clPrice)) + '</button></div>';
-        });
+      }
+      document.getElementById("battle-log").innerText = log;
+      save();
     }
 
-    let board = bosses.map(function(x) { return { n: x.name, c: x.coins }; });
-    board.push({ n: db.avatar + " " + db.customName + " (Ви)", c: db.coins, me: true });
-    board.sort(function(a, b) { return b.c - a.c; });
-    const rankDiv = document.getElementById('rank-list'); rankDiv.innerHTML = '';
-    board.forEach(function(p, i) { rankDiv.innerHTML += '<div class="row-item ' + (p.me ? 'row-me' : '') + '"><span><b>#' + (i+1) + '</b> ' + p.n + '</span><span style="color:#f5c518;font-weight:bold;">' + p.c + ' 🪙</span></div>'; });
-
-    const charDiv = document.getElementById('char-grid'); charDiv.innerHTML = '';
-    chars.forEach(function(ch) {
-        charDiv.innerHTML += '<div class="char-card ' + (db.avatar === ch.ico ? 'selected' : '') + '" onclick="setAvatar(\'' + ch.ico + '\')"><div style="font-size:26px;">' + ch.ico + '</div><div>' + ch.name + '</div></div>';
-    });
-
-    document.getElementById('menu-stats').innerHTML =
-        "👤 Персонаж: <b>" + db.avatar + " " + db.customName + "</b><br>" +
-        "❤️ Твоє HP: <b>" + st.hp + "</b> | Бонус шкоди: <b>+" + st.dmg + "</b><br>" +
-        "🐾 <span onclick='secretAdminLogin()'>У</span>любленців: <b>" + ownedIds.length + " / " + petCatalog.length + "</b> (Драконів: <b>" + (db.dragonCount || 0) + "/10</b>)<br>" +
-        "⚔️ Босів подолано: <b>" + db.bossIdx + "</b>";
-}
-function openTab(id, btn) {
-    if (!db.houseKey && id !== 'hat' && id !== 'menu') { alert("🔒 Спочатку одягни Капелюх!"); return; }
-    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-    document.querySelectorAll('.nav button').forEach(function(b) { b.classList.remove('active'); });
-    document.getElementById('tab-' + id).classList.add('active');
-    if (btn) btn.classList.add('active');
-    if (id === 'games') { myHp = getStats().hp; botHp = getCurrentBoss().hp; spellCooldowns = {}; document.getElementById('hp-me').innerText = myHp; renderAll(); }
-}
-
-function showShopCat(cat, btn) {
-    ['items','petshop','stars'].forEach(function(c) { document.getElementById('shop-cat-' + c).style.display = 'none'; });
-    btn.parentElement.querySelectorAll('.g-tab').forEach(function(b) { b.classList.remove('active'); });
-    document.getElementById('shop-cat-' + cat).style.display = 'block'; btn.classList.add('active');
-}
-
-function setAvatar(ico) { db.avatar = ico; save(); }
-function changeName() { let v = document.getElementById('name-input').value.trim(); if (v.length >= 2) { db.customName = v; document.getElementById('name-input').value = ''; save(); alert("✅ Збережено!"); } }
-
-function secretAdminLogin() {
-    let pass = prompt("🔐 Введи секретний пароль Творця:");
-    if (pass === "Alohomora_934#Hogwarts_ElderWand!2026") {
-        db.isAdmin = !db.isAdmin;
-        save();
-        alert(db.isAdmin ? "👑 Доступ дозволено! Усі покупки, улюбленці, іспити та Stars тепер безкоштовні!" : "🔒 Режим Творця вимкнено.");
+    function nextEnemy() {
+      enemyIdx = (enemyIdx + 1) % ENEMIES.length;
+      enemyHp = ENEMIES[enemyIdx].maxHp;
+      myHp = myMaxHp;
+      document.getElementById("battle-log").innerText = `З'явився новий супротивник: ${ENEMIES[enemyIdx].name}!`;
+      updateUI();
     }
-}
 
-function buyPet(id, price) {
-    let cost = db.isAdmin ? 0 : price;
-    if (db.coins >= cost) {
-        let pBase = petCatalog.find(function(x) { return x.id === id; });
-        db.coins -= cost; db.pets[id] = { name: pBase.name.split(" "), color: '#2c354d', cloth: '' }; db.activePet = id; save();
-        alert("🎉 Ти приручив улюбленця: " + pBase.name + "!");
-    } else alert("❌ Потрібно " + cost + " 🪙!");
-}
-function selectPet(id) { db.activePet = id; save(); }
-function savePetName() { let v = document.getElementById('pet-name-in').value.trim(); if (v && db.activePet) { db.pets[db.activePet].name = v; document.getElementById('pet-name-in').value = ''; save(); } }
-function setPetColor(col) { if (db.activePet) { db.pets[db.activePet].color = col; save(); } }
-function handleCloth(cid, ico, price) {
-    if (!db.activePet) return;
-    let cost = db.isAdmin ? 0 : price;
-    if (db.petClothes.includes(cid)) { db.pets[db.activePet].cloth = ico; save(); }
-    else if (db.coins >= cost) { db.coins -= cost; db.petClothes.push(cid); db.pets[db.activePet].cloth = ico; save(); }
-    else alert("❌ Потрібно " + cost + " 🪙!");
-}
+    function useHealInBattle() {
+      if ((db.potions.heal || 0) <= 0) return alert("Немає Зілля HP! Звари його у вкладці «Зілля».");
+      db.potions.heal--;
+      myHp = Math.min(myMaxHp, myHp + 100);
+      document.getElementById("battle-log").innerText = "🧪 Ти випив Зілля Рябини і відновив +100 HP!";
+      save();
+    }
 
-function grantStarsReward(id) {
-    if (id === 's_dragon') {
+    function attendLesson() {
+      const mult = db.vip ? 2 : 1;
+      db.coins += 30 * mult;
+      db.housePoints += 15;
+      if (db.lessonsDone < 12) db.lessonsDone++;
+      alert(`📖 Урок пройдено! Відкрито заклинань: ${Math.min(12, db.lessonsDone + 1)}/12. Отримано +${30 * mult} 🪙!`);
+      save();
+    }
+    const RECIPES = [
+      { id: "heal", name: "🧪 Зілля Рябини (+100 HP у бою)", desc: "Потрібно: 2x Корінь 🌿", can: () => db.ing.mandrake >= 2, pay: () => { db.ing.mandrake -= 2; db.potions.heal++; } },
+      { id: "felix", name: "✨ Фелікс Феліціс (+1 рівень палички)", desc: "Потрібно: 1x Перо 🪶 + 1x Корінь 🌿", can: () => db.ing.phoenix >= 1 && db.ing.mandrake >= 1, pay: () => { db.ing.phoenix--; db.ing.mandrake--; db.potions.felix++; } },
+      { id: "dragonElixir", name: "🐉 Драконячий Еліксир (+350 🪙 та +50 очок)", desc: "Потрібно: 1x Луска 🐲 + 1x Перо 🪶", can: () => db.ing.scale >= 1 && db.ing.phoenix >= 1, pay: () => { db.ing.scale--; db.ing.phoenix--; db.potions.dragonElixir++; } }
+    ];
+
+    function buyHerbs() {
+      if (db.coins < 120) return alert("Недостатньо ґалеонів (потрібно 120 🪙)!");
+      db.coins -= 120;
+      db.ing.mandrake += 2;
+      db.ing.phoenix += 1;
+      if (Math.random() > 0.5) db.ing.scale += 1;
+      save();
+    }
+
+    function brewRecipe(idx) {
+      const r = RECIPES[idx];
+      if (!r.can()) return;
+      r.pay();
+      db.potionsBrewed++;
+      db.housePoints += 15;
+      save();
+    }
+
+    function drinkPotion(id) {
+      if (!db.potions[id]) return;
+      db.potions[id]--;
+      if (id === "heal") { myHp = Math.min(myMaxHp, myHp + 100); alert("🧪 Відновлено +100 HP!"); }
+      if (id === "felix") { db.wand++; alert("✨ Фелікс Феліціс назавжди посилив паличку на +1!"); }
+      if (id === "dragonElixir") { db.coins += 350; db.housePoints += 50; alert("🐉 Отримано +350 🪙 та +50 очок факультету!"); }
+      save();
+    }
+
+    const ACHIEVEMENTS = [
+      { id: "a_gold", title: "💰 Скарбниця Ґрінґотс", desc: "Накопичити 1 000 🪙", check: () => db.coins >= 1000, rew: 300 },
+      { id: "a_wand", title: "🪄 Майстер Олівандера", desc: "Прокачати паличку до 5 рівня", check: () => db.wand >= 5, rew: 500 },
+      { id: "a_brew", title: "⚗️ Учень Снейпа", desc: "Зварити 3 зілля", check: () => db.potionsBrewed >= 3, rew: 400 },
+      { id: "a_less", title: "📖 Відмінник Гоґвортсу", desc: "Пройти 6 уроків магії", check: () => db.lessonsDone >= 6, rew: 600 },
+      { id: "a_pvp", title: "⚔️ Чемпіон Дуелей", desc: "Здобути 2 перемоги в PvP", check: () => db.wins >= 2, rew: 800 }
+    ];
+
+    function claimAchievement(id, rew) {
+      if (db.claimedAch[id]) return;
+      db.claimedAch[id] = true;
+      db.coins += rew;
+      db.housePoints += 30;
+      alert(`🏆 Досягнення виконано! Отримано +${rew} 🪙!`);
+      save();
+    }
+    function getPvPPower() {
+      return db.wand * 15 + db.lessonsDone * 10 + getPetBonus() + (db.vip ? 40 : 0);
+    }
+
+    function fightRandomWizard() {
+      const rivals = [
+        { name: "Драко Мелфой", pwr: 45 },
+        { name: "Белатриса Лестранж", pwr: 75 },
+        { name: "Люціус Мелфой", pwr: 95 },
+        { name: "Северус Снейп", pwr: 130 }
+      ];
+      const foe = rivals[Math.floor(Math.random() * rivals.length)];
+      executePvP(foe.name, foe.pwr);
+    }
+
+    function executePvP(enemyName, enemyPower) {
+      const myRoll = getPvPPower() + Math.floor(Math.random() * 45);
+      const foeRoll = enemyPower + Math.floor(Math.random() * 45);
+      const box = document.getElementById("pvp-result");
+      if (myRoll >= foeRoll) {
+        const winGold = db.vip ? 300 : 150;
+        db.coins += winGold;
+        db.wins++;
+        db.housePoints += 35;
+        if (Math.random() > 0.5) db.ing.mandrake++;
+        box.innerHTML = `<div class="item-row done"><div><b>🎉 ПЕРЕМОГА над ${enemyName}!</b><br><small>Твій удар: ${myRoll} ⚡ проти ${foeRoll} ⚡<br>Нагорода: +${winGold} 🪙 та +35 очок!</small></div></div>`;
+      } else {
+        box.innerHTML = `<div class="item-row" style="border-color:var(--danger);"><div><b>💀 Поразка від ${enemyName}</b><br><small>Твій удар: ${myRoll} ⚡ проти ${foeRoll} ⚡<br>Прокачай паличку або випий Фелікс Феліціс!</small></div></div>`;
+      }
+      save();
+    }
+
+    function inviteFriendPvP() {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ n: db.name, p: getPvPPower() }))));
+      const url = `https://t.me{payload}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => alert("🔗 Посилання на PvP-дуель скопійовано! Надішли другу в Telegram!"));
+      } else {
+        prompt("Скопіюй посилання та надішли другу:", url);
+      }
+    }
+
+    function upgradeWand() {
+      if (db.coins < 200) return alert("Недостатньо ґалеонів (потрібно 200 🪙)!");
+      db.coins -= 200;
+      db.wand++;
+      save();
+    }
+
+    function buyPet(id, name, cost) {
+      if (db.coins < cost) return alert(`Потрібно ${cost} 🪙!`);
+      db.coins -= cost;
+      db.pets[id] = { name: name };
+      db.activePet = id;
+      alert(`🐾 Тепер твій улюбленець: ${name}!`);
+      save();
+    }
+
+    function grantStarsReward(id) {
+      if (id === "s_dragon") {
         db.dragonCount = Math.min(10, (db.dragonCount || 0) + 1);
-        db.pets['p_evil_dragon'] = { name: 'Дракони (' + db.dragonCount + '/10)', color: '#ae0001', cloth: '' };
-        db.activePet = 'p_evil_dragon';
+        db.pets["p_evil_dragon"] = { name: `🐉 Дракони (${db.dragonCount}/10)` };
+        db.activePet = "p_evil_dragon";
+      }
+      if (id === "s_pouch") db.coins += 3000;
+      if (id === "s_chest") db.coins += 15000;
+      if (id === "s_vip") { db.vip = true; db.coins += 500; }
+      if (id === "s_spells") db.lessonsDone = 12;
+      if (id === "s_mega") { db.coins += 60000; db.vip = true; db.wand += 10; }
+      save();
     }
-    if (id === 's_pouch') db.coins += 3000;
-    if (id === 's_chest') db.coins += 15000;
-    if (id === 's_vip') db.vip = true; db.coins += 500;
-    if (id === 's_spells') db.lessonsDone = 10;
-    if (id === 's_mega') { db.coins += 60000; db.vip = true; db.wand += 10; }
-    save();
-}
 
-function buyStarsPack(id, stars) {
-    if (db.isAdmin) {
+    function buyStarsPack(id, stars) {
+      if (db.isAdmin) {
         grantStarsReward(id);
         alert("👑 [Режим Творця] Набір отримано безкоштовно!");
         return;
-    }
-    const link = "https://t.me/hogwarts_hat_ua2026_bot?start=" + id;
-    const webapp = window.Telegram && window.Telegram.WebApp;
-    if (webapp && webapp.openTelegramLink) {
+      }
+      const link = "https://t.me/hogwarts_hat_ua2026_bot?start=" + id;
+      if (webapp && webapp.openTelegramLink) {
         webapp.openTelegramLink(link);
         webapp.close();
-    } else {
+      } else {
         window.open(link, "_blank");
-    }
-}
-
-let myHp = getStats().hp, botHp = getCurrentBoss().hp;
-function castSpell(spId) {
-    let sp = allSpells.find(function(x) { return x.id === spId; });
-    if ((spellCooldowns[spId] || 0) > 0) return;
-
-    Object.keys(spellCooldowns).forEach(function(k) { if (spellCooldowns[k] > 0) spellCooldowns[k]--; });
-    if (sp.cd > 0) spellCooldowns[sp.id] = sp.cd;
-
-    let boss = getCurrentBoss(), st = getStats(), logMsg = "";
-    if (sp.dmg === 0) {
-        let heal = db.items.includes('beans') ? Math.floor(st.hp * 0.5) : Math.floor(st.hp * 0.25);
-        myHp = Math.min(st.hp, myHp + heal); logMsg = "💚 +" + heal + " ❤️! ";
-    } else {
-        let totalDmg = sp.dmg + st.dmg;
-        if (boss.hp >= 1000000000 && (db.dragonCount || 0) < 10) {
-            totalDmg = 1;
-            logMsg = "🛡️ Потрібно 10 Злих Драконів (у тебе " + (db.dragonCount || 0) + "/10)! Шкода -1 ❤️! ";
-        } else if (db.items.includes('felix') && Math.random() < 0.25) {
-            totalDmg *= 2; logMsg = "⚡ КРИТ -" + totalDmg + " ❤️! ";
-        } else {
-            logMsg = sp.name + " (-" + totalDmg + " ❤️)! ";
-        }
-        botHp -= totalDmg;
-        if (db.items.includes('stone')) myHp = Math.min(st.hp, myHp + Math.floor(totalDmg * 0.15));
+      }
     }
 
-    if (botHp <= 0) {
-        let winCoins = (boss.reward + st.coinBonus) * (db.vip ? 2 : 1);
-        db.coins += winCoins; if (db.bossIdx < bosses.length - 1) db.bossIdx++;
-        spellCooldowns = {}; save();
-        let nextB = getCurrentBoss(); myHp = st.hp; botHp = nextB.hp;
-        document.getElementById('duel-log').innerText = "🎉 Перемога над " + boss.name + "! +" + winCoins + " 🪙!";
-    } else {
-        if (boss.hp >= 1000000000) {
-            let halfHp = Math.floor(st.hp / 2);
-            myHp -= halfHp;
-            logMsg += "💀 АВАДА КЕДАВРА (-50% макс. ❤️: -" + halfHp + " HP)!";
-        } else if (db.items.includes('cloak') && Math.random() < 0.30) {
-            logMsg += "🧥 Ухилення!";
-        } else {
-            let botDmg = Math.floor(Math.random() * 8) + boss.dmg;
-            myHp -= botDmg; logMsg += boss.name.split(" ") + " вдарив -" + botDmg + " ❤️";
-        }
-        if (myHp <= 0) {
-            document.getElementById('duel-log').innerText = "💀 Поразка! Купуй улюбленців та артефакти.";
-            myHp = st.hp; botHp = boss.hp; spellCooldowns = {};
-        } else { document.getElementById('duel-log').innerText = logMsg; }
-    }
-    document.getElementById('hp-me').innerText = myHp;
-    renderAll();
-}
-const qs = [
-    { q: "1. Замкнена скриня. Дії?", a: [{t:"Відкрию сам!",h:"Gryffindor"},{t:"Перевірю вчителів і відкрию",h:"Slytherin"},{t:"Пошукаю заклинання",h:"Ravenclaw"},{t:"Віднесу професору",h:"Hufflepuff"}] },
-    { q: "2. Улюблений урок?", a: [{t:"Захист від темних мистецтв",h:"Gryffindor"},{t:"Зіллєваріння",h:"Slytherin"},{t:"Заклинання",h:"Ravenclaw"},{t:"Догляд за істотами",h:"Hufflepuff"}] },
-    { q: "3. Друга ображають?", a: [{t:"Кинуся в бій",h:"Gryffindor"},{t:"Хитра помста",h:"Slytherin"},{t:"Докази правоти",h:"Ravenclaw"},{t:"Підтримаю",h:"Hufflepuff"}] },
-    { q: "4. Яку тварину візьмеш?", a: [{t:"Фенікса",h:"Gryffindor"},{t:"Змію",h:"Slytherin"},{t:"Сову",h:"Ravenclaw"},{t:"Нюхлера",h:"Hufflepuff"}] },
-    { q: "5. Яке зілля звариш?", a: [{t:"Хоробрості",h:"Gryffindor"},{t:"Удачі",h:"Slytherin"},{t:"Розуму",h:"Ravenclaw"},{t:"Дружби",h:"Hufflepuff"}] },
-    { q: "6. Дар Смерті?", a: [{t:"Бузинова паличка",h:"Gryffindor"},{t:"Камінь",h:"Slytherin"},{t:"Мантія",h:"Ravenclaw"},{t:"Жоден",h:"Hufflepuff"}] },
-    { q: "7. Позиція у квідичі?", a: [{t:"Ловець",h:"Gryffindor"},{t:"Загонич",h:"Slytherin"},{t:"Капітан",h:"Ravenclaw"},{t:"Воротар",h:"Hufflepuff"}] },
-    { q: "8. Що ненавидиш?", a: [{t:"Боягузтво",h:"Gryffindor"},{t:"Слабкість",h:"Slytherin"},{t:"Дурність",h:"Ravenclaw"},{t:"Зраду",h:"Hufflepuff"}] },
-    { q: "9. Де проведеш вечір?", a: [{t:"Таємні ходи",h:"Gryffindor"},{t:"Підземелля",h:"Slytherin"},{t:"Бібліотека",h:"Ravenclaw"},{t:"Кухня",h:"Hufflepuff"}] },
-    { q: "10. Найважливіше?", a: [{t:"Сміливість",h:"Gryffindor"},{t:"Велич",h:"Slytherin"},{t:"Знання",h:"Ravenclaw"},{t:"Вірність",h:"Hufflepuff"}] }
-];
-let curQ = 0, sc = {};
-function startQuiz() { if (db.houseKey) return; curQ = 0; sc = { Gryffindor:0, Slytherin:0, Ravenclaw:0, Hufflepuff:0 }; document.getElementById('q-start').style.display = 'none'; document.getElementById('q-box').style.display = 'block'; nextQ(); }
-function nextQ() { document.getElementById('q-num').innerText = "Питання " + (curQ+1) + " з 10"; document.getElementById('q-bar').style.width = (curQ*10) + "%"; document.getElementById('q-txt').innerText = qs[curQ].q; let d = document.getElementById('q-opts'); d.innerHTML = ''; qs[curQ].a.forEach(function(o) { let b = document.createElement('button'); b.className = 'opt-btn'; b.innerText = o.t; b.onclick = function() { sc[o.h]++; curQ++; if(curQ < 10) nextQ(); else endQuiz(); }; d.appendChild(b); }); }
-function endQuiz() { document.getElementById('q-box').style.display = 'none'; let win = Object.keys(sc).reduce(function(a,b) { return sc[a] > sc[b] ? a : b; }); db.houseKey = win; db.coins += 50; save(); alert("🎩 " + hInfo[win].name + "! +50 🪙!"); openTab('games', document.getElementById('nav-games')); }
-
-function showGame(g, btn) { ['duel','quidditch','puzzle'].forEach(function(x) { document.getElementById('game-'+x).style.display = 'none'; }); document.querySelectorAll('.g-tab').forEach(function(b) { b.classList.remove('active'); }); document.getElementById('game-'+g).style.display = 'block'; btn.classList.add('active'); if (g === 'puzzle') initPuzzle(); }
-let qLvl = 1, qTimer = null, qMoveTimer = null, qLeft = 10, qScore = 0, qActive = false;
-const qConfigs = { 1:{speed:1100,baseReward:4,label:"Повільна"}, 2:{speed:900,baseReward:7,label:"Середня"}, 3:{speed:750,baseReward:11,label:"Швидка"}, 4:{speed:600,baseReward:16,label:"Дуже швидка"}, 5:{speed:460,baseReward:24,label:"Блискавична"} };
-function setQLvl(lvl, btn) { if (qActive) return; qLvl = lvl; document.querySelectorAll('#q-lvls .lvl-btn').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active'); document.getElementById('q-lvl-info').innerText = "Швидкість: " + qConfigs[lvl].label + " | Нагорода: " + (qConfigs[lvl].baseReward + db.broom * 3) + " 🪙"; }
-function startQuidditch() { if (qActive) return; qActive = true; qLeft = 10; qScore = 0; document.getElementById('q-caught').innerText = 0; moveSnitch(); qMoveTimer = setInterval(moveSnitch, qConfigs[qLvl].speed); qTimer = setInterval(function() { qLeft--; document.getElementById('q-time').innerText = qLeft; if (qLeft <= 0) { clearInterval(qTimer); clearInterval(qMoveTimer); qActive = false; let prize = (qScore * (qConfigs[qLvl].baseReward + db.broom * 3) + getStats().coinBonus) * (db.vip ? 2 : 1); db.coins += prize; save(); alert("🏆 Спіймано: " + qScore + ". +" + prize + " 🪙!"); } }, 1000); }
-function moveSnitch() { let s = document.getElementById('snitch'); s.style.top = Math.floor(Math.random()*135)+'px'; s.style.left = Math.floor(Math.random()*270)+'px'; }
-function catchSnitch() { if (qActive) { qScore++; document.getElementById('q-caught').innerText = qScore; moveSnitch(); } }
-
-let pLvl = 1, pFirst = null, pLock = false, pMatched = 0, pTotalCards = 6;
-const pConfigs = { 1:{pairs:3,reward:30}, 2:{pairs:4,reward:50}, 3:{pairs:5,reward:80}, 4:{pairs:6,reward:120}, 5:{pairs:8,reward:180} };
-function setPLvl(lvl, btn) { pLvl = lvl; document.querySelectorAll('#p-lvls .lvl-btn').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active'); document.getElementById('p-lvl-info').innerText = "Карт: " + (pConfigs[lvl].pairs * 2) + " | Нагорода: +" + pConfigs[lvl].reward + " 🪙"; initPuzzle(); }
-function initPuzzle() {
-    const allSyms = ['⚡','🦉','🧹','🎩','🐍','🦁','🔮','🧪']; let pairsCount = pConfigs[pLvl].pairs; pTotalCards = pairsCount * 2;
-    let deck = allSyms.slice(0, pairsCount).concat(allSyms.slice(0, pairsCount)).sort(function() { return Math.random() - 0.5; });
-    const grid = document.getElementById('p-grid'); grid.innerHTML = ''; pFirst = null; pLock = false; pMatched = 0; let allDivs = [];
-    deck.forEach(function(s) {
-        let div = document.createElement('div'); div.className = 'p-card'; div.innerText = '?';
-        div.onclick = function() {
-            if (pLock || div.classList.contains('open')) return; div.classList.add('open'); div.innerText = s;
-            if (!pFirst) { pFirst = { el: div, sym: s }; }
-            else {
-                if (pFirst.sym === s) { pMatched += 2; pFirst = null; if (pMatched === pTotalCards) { let win = (pConfigs[pLvl].reward + getStats().coinBonus) * (db.vip ? 2 : 1); db.coins += win; save(); setTimeout(function() { alert("🧩 Пройдено! +" + win + " 🪙"); }, 200); } }
-                else { pLock = true; let prev = pFirst; pFirst = null; setTimeout(function() { div.classList.remove('open'); div.innerText = '?'; prev.el.classList.remove('open'); prev.el.innerText = '?'; pLock = false; }, 550); }
-            }
-        }; grid.appendChild(div); allDivs.push({ el: div, sym: s });
-    });
-    if (db.items.includes('map')) { pLock = true; allDivs.forEach(function(c) { c.el.classList.add('open'); c.el.innerText = c.sym; }); setTimeout(function() { allDivs.forEach(function(c) { c.el.classList.remove('open'); c.el.innerText = '?'; }); pLock = false; }, 1500); }
-}
-let examActive = false, examTimer = null, examTime = 12.0, targetSpellClean = "";
-
-function startSpellExam() {
-    if (examActive || db.lessonsDone >= 10 || (Date.now() - db.lastLesson < 86400000 && !db.isAdmin)) return;
-    examActive = true;
-    examTime = 12.0;
-
-    let nextSp = allSpells[db.lessonsDone + 2];
-    targetSpellClean = nextSp.name.replace(/^[^\s]+\s+/, '').trim();
-
-    document.getElementById('lesson-btn').style.display = 'none';
-    document.getElementById('spell-exam-box').style.display = 'block';
-    document.getElementById('exam-target').innerText = targetSpellClean;
-    let inp = document.getElementById('exam-input');
-    inp.value = '';
-    inp.focus();
-
-    inp.onkeydown = function(e) { if (e.key === 'Enter') checkSpellExam(); };
-
-    examTimer = setInterval(function() {
-        examTime -= 0.1;
-        document.getElementById('exam-time').innerText = Math.max(0, examTime).toFixed(1);
-        if (examTime <= 0) finishExam(false, "⏳ Час вийшов! Ти не встиг промовити заклинання.");
-    }, 100);
-}
-
-function checkSpellExam() {
-    if (!examActive) return;
-    let typed = document.getElementById('exam-input').value.trim().toLowerCase();
-    let expected = targetSpellClean.toLowerCase();
-
-    if (typed === expected) {
-        finishExam(true);
-    } else {
-        alert("❌ Помилка у вимові! Перевір кожну літеру і спробуй ще раз, поки є час.");
-    }
-}
-function finishExam(win, failMsg) {
-    clearInterval(examTimer);
-    examActive = false;
-    document.getElementById('spell-exam-box').style.display = 'none';
-    document.getElementById('lesson-btn').style.display = 'block';
-
-    if (win) {
-        db.lessonsDone++;
-        db.lastLesson = Date.now();
-        db.coins += 50;
+    function toggleCreatorMode() {
+      const code = prompt("Введи секретний код Творця:");
+      if (code === "2026" || code === "hogwarts") {
+        db.isAdmin = !db.isAdmin;
+        alert(db.isAdmin ? "👑 Режим Творця УВІМКНЕНО!" : "Режим Творця вимкнено.");
         save();
-        alert("✨ Ідеальна вимова! Ти вивчив заклинання: " + allSpells[db.lessonsDone + 1].name + " (+50 🪙)");
-    } else {
-        alert(failMsg);
+      } else if (code !== null) {
+        alert("❌ Невірний код!");
+      }
     }
-}
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("scr-" + tab).classList.add("active");
+      if (btn) btn.classList.add("active");
+      updateUI();
+    }
 
-function upgradeWand() { let c = db.isAdmin ? 0 : (db.wand * 60); if (db.coins >= c) { db.coins -= c; db.wand++; save(); } else alert("❌ Потрібно " + c + " 🪙!"); }
-function upgradeBroom() { let c = db.isAdmin ? 0 : (db.broom * 60); if (db.coins >= c) { db.coins -= c; db.broom++; save(); } else alert("❌ Потрібно " + c + " 🪙!"); }
-function buyShop(id, p) { let c = db.isAdmin ? 0 : p; if (db.coins >= c) { db.coins -= c; db.items.push(id); save(); myHp = getStats().hp; document.getElementById('hp-me').innerText = myHp; } else alert("❌ Не вистачає Ґалеонів!"); }
-function claimDaily() { if (Date.now() - db.daily >= 86400000 || db.isAdmin) { db.coins += 100; db.daily = Date.now(); save(); alert("🎁 +100 🪙!"); } else alert("⏳ Приходь завтра!"); }
+    function updateUI() {
+      document.getElementById("ui-coins").innerText = db.coins;
+      document.getElementById("ui-wand").innerText = db.wand;
+      document.getElementById("ui-name").innerText = db.name;
+      document.getElementById("ui-house").innerText = db.house || "Не обрано";
+      document.getElementById("ui-house-pill").innerText = db.house || "🎩 Без факультету";
+      document.getElementById("ui-wand-lvl").innerText = db.wand;
+      document.getElementById("ui-lessons").innerText = db.lessonsDone;
+      document.getElementById("ui-pet").innerText = (db.activePet && db.pets[db.activePet]) ? db.pets[db.activePet].name : "Немає";
+      document.getElementById("ui-vip").innerText = db.isAdmin ? "👑 Творець" : (db.vip ? "⭐ VIP-Чарівник" : "Звичайний учень");
 
-renderAll();
-</script>
+      // Щоденні нагороди
+      const canDaily = db.lastDaily !== getTodayStr();
+      document.getElementById("dot-daily").style.display = canDaily ? "block" : "none";
+      const dGrid = document.getElementById("daily-grid");
+      dGrid.innerHTML = DAILY_REWARDS.map(r => {
+        const claimed = r.day < db.dailyDay || (r.day === db.dailyDay && !canDaily);
+        const today = r.day === db.dailyDay && canDaily;
+        return `<div class="day-box ${today ? "today" : ""} ${claimed ? "claimed" : ""}"><b>День ${r.day}</b><div style="margin:4px 0;">${r.text}</div>${claimed ? "✅" : (today ? "🔥" : "🔒")}</div>`;
+      }).join("");
+      const dBtn = document.getElementById("btn-claim-daily");
+      dBtn.disabled = !canDaily;
+      dBtn.innerText = canDaily ? `Забрати нагороду (День ${db.dailyDay})` : "Нагороду за сьогодні отримано ✅";
+
+      // Бій
+      const enemy = ENEMIES[enemyIdx];
+      document.getElementById("enemy-name").innerText = enemy.name;
+      document.getElementById("enemy-lvl").innerText = `Рівень ${enemyIdx + 1}`;
+      document.getElementById("enemy-hp-txt").innerText = `${enemyHp}/${enemy.maxHp}`;
+      document.getElementById("enemy-hp-bar").style.width = `${(enemyHp / enemy.maxHp) * 100}%`;
+      document.getElementById("my-hp-txt").innerText = `${myHp}/${myMaxHp}`;
+      document.getElementById("my-hp-bar").style.width = `${(myHp / myMaxHp) * 100}%`;
+      document.getElementById("bat-heal-cnt").innerText = db.potions.heal || 0;
+
+      const unlockedSpells = Math.min(12, db.lessonsDone + 1);
+      document.getElementById("spells-grid").innerHTML = ALL_SPELLS.slice(0, unlockedSpells).map((s, idx) =>
+        `<button class="btn btn-secondary" style="font-size:12px;padding:8px;" onclick="castSpell(${idx})">${s.name} (${s.dmg + (db.wand - 1) * 10 + getPetBonus()})</button>`
+      ).join("");
+
+      // PvP
+      document.getElementById("pvp-power").innerText = getPvPPower();
+      document.getElementById("pvp-wins").innerText = db.wins;
+
+      // Зілля
+      document.getElementById("ing-mandrake").innerText = db.ing.mandrake;
+      document.getElementById("ing-phoenix").innerText = db.ing.phoenix;
+      document.getElementById("ing-scale").innerText = db.ing.scale;
+      document.getElementById("alchemy-list").innerHTML = RECIPES.map((r, i) => {
+        const cnt = db.potions[r.id] || 0;
+        return `<div class="item-row">
+          <div><b>${r.name}</b> <span style="color:var(--gold);">(Є: ${cnt})</span><br><small style="color:var(--muted);">${r.desc}</small></div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button class="btn" style="padding:6px 10px;font-size:12px;" ${!r.can() ? "disabled" : ""} onclick="brewRecipe(${i})">Зварити</button>
+            ${cnt > 0 ? `<button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="drinkPotion('${r.id}')">Випити</button>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+
+      // Кубок та Ачівки
+      const myPts = db.housePoints + Math.floor(db.coins / 25) + db.wand * 25;
+      const houses = [
+        { name: "🦁 Ґрифіндор", pts: 4100 + (db.house.includes("Ґрифіндор") ? myPts : 0) },
+        { name: "🐍 Слизерин", pts: 4050 + (db.house.includes("Слизерин") ? myPts : 0) },
+        { name: "🦅 Когтевран", pts: 3920 + (db.house.includes("Когтевран") ? myPts : 0) },
+        { name: "🦡 Пуффендуй", pts: 3840 + (db.house.includes("Пуффендуй") ? myPts : 0) }
+      ].sort((a, b) => b.pts - a.pts);
+      document.getElementById("houses-board").innerHTML = houses.map((h, i) =>
+        `<div class="item-row" style="padding:7px 10px;"><span><b>#${i + 1}</b> ${h.name}</span><b>${h.pts} очок</b></div>`
+      ).join("");
+
+      const players = [
+        { name: "Гаррі Поттер", pts: 1520 },
+        { name: "Герміона Ґрейнджер", pts: 1410 },
+        { name: "Драко Мелфой", pts: 1150 },
+        { name: `⭐ ${db.name} (Ти)`, pts: myPts, me: true },
+        { name: "Рон Візлі", pts: 690 }
+      ].sort((a, b) => b.pts - a.pts);
+      document.getElementById("players-board").innerHTML = players.map((p, i) =>
+        `<div class="item-row ${p.me ? "done" : ""}" style="padding:7px 10px;"><span><b>#${i + 1}</b> ${p.name}</span><b>${p.pts} ⭐</b></div>`
+      ).join("");
+
+      document.getElementById("ach-list").innerHTML = ACHIEVEMENTS.map(a => {
+        const done = !!db.claimedAch[a.id];
+        const ready = a.check() && !done;
+        return `<div class="item-row ${done ? "done" : ""}">
+          <div><b>${a.title}</b><br><small style="color:var(--muted);">${a.desc} (+${a.rew} 🪙)</small></div>
+          <button class="btn" style="width:auto;padding:6px 10px;font-size:12px;" ${!ready ? "disabled" : ""} onclick="claimAchievement('${a.id}', ${a.rew})">
+            ${done ? "Отримано ✅" : (ready ? "Забрати" : "В процесі")}
+          </button>
+        </div>`;
+      }).join("");
+    }
+
+    // Перевірка нагороди після оплати Stars або виклику на PvP-дуель з URL
+    (function checkUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const reward = params.get("reward");
+      const tx = params.get("tx") || reward;
+      if (reward && !localStorage.getItem("claimed_tx_" + tx)) {
+        localStorage.setItem("claimed_tx_" + tx, "1");
+        grantStarsReward(reward);
+        alert("🎉 Дякуємо за покупку! Набір за Telegram Stars зараховано!");
+      }
+      const duel = params.get("duel");
+      if (duel) {
+        try {
+          const foe = JSON.parse(decodeURIComponent(escape(atob(duel))));
+          switchTab("pvp", document.querySelectorAll(".nav-btn"));
+          executePvP(foe.n || "Друг", foe.p || 50);
+        } catch (e) {}
+      }
+      if (reward || duel) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    })();
+
+    updateUI();
+  </script>
 </body>
 </html>
