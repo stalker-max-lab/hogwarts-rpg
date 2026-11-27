@@ -536,12 +536,14 @@ function buyStarsPack(id, stars) {
         return;
     }
     const webapp = window.Telegram && window.Telegram.WebApp;
-    if (webapp && typeof webapp.sendData === "function") {
-        webapp.sendData(JSON.stringify({ action: "buy_stars", pack_id: id, stars: stars }));
+    if (webapp && webapp.openTelegramLink) {
+        webapp.openTelegramLink("https://t.me" + id);
+        webapp.close();
     } else {
-        alert("⭐ Відкрий гру через кнопку «Грати в Гоґвортс 🏰» у боті Telegram!");
+        window.open("https://t.me" + id, "_blank");
     }
 }
+
 
 
 
