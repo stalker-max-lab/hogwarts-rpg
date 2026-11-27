@@ -515,8 +515,7 @@ function handleCloth(cid, ico, price) {
     else alert("❌ Потрібно " + cost + " 🪙!");
 }
 
-function buyStarsPack(id, stars) {
-    if (!db.isAdmin) { alert("⭐ Оплата " + stars + " Telegram Stars доступна через меню бота!"); return; }
+function grantStarsReward(id) {
     if (id === 's_dragon') {
         db.dragonCount = Math.min(10, (db.dragonCount || 0) + 1);
         db.pets['p_evil_dragon'] = { name: 'Дракони (' + db.dragonCount + '/10)', color: '#ae0001', cloth: '' };
@@ -524,12 +523,25 @@ function buyStarsPack(id, stars) {
     }
     if (id === 's_pouch') db.coins += 3000;
     if (id === 's_chest') db.coins += 15000;
-    if (id === 's_vip') { db.vip = true; db.coins += 500; }
+    if (id === 's_vip') db.vip = true; db.coins += 500;
     if (id === 's_spells') db.lessonsDone = 10;
     if (id === 's_mega') { db.coins += 60000; db.vip = true; db.wand += 10; }
     save();
-    alert("👑 [Режим Творця] Набір отримано безкоштовно!");
 }
+
+function buyStarsPack(id, stars) {
+    if (db.isAdmin) {
+        grantStarsReward(id);
+        alert("👑 [Режим Творця] Набір отримано безкоштовно!");
+        return;
+    }
+    if (!tg || !tg.sendData) {
+        alert("⭐ Відкрий гру через кнопку меню в боті Telegram!");
+        return;
+    }
+    tg.sendData(JSON.stringify({ action: "buy_stars", pack_id: id, stars: stars }));
+}
+
 
 let myHp = getStats().hp, botHp = getCurrentBoss().hp;
 function castSpell(spId) {
