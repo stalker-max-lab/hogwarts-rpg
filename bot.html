@@ -535,12 +535,14 @@ function buyStarsPack(id, stars) {
         alert("👑 [Режим Творця] Набір отримано безкоштовно!");
         return;
     }
-    if (!tg || !tg.sendData) {
-        alert("⭐ Відкрий гру через кнопку меню в боті Telegram!");
-        return;
+    const webapp = window.Telegram && window.Telegram.WebApp;
+    if (webapp && typeof webapp.sendData === "function") {
+        webapp.sendData(JSON.stringify({ action: "buy_stars", pack_id: id, stars: stars }));
+    } else {
+        alert("⭐ Відкрий гру через кнопку «Грати в Гоґвортс 🏰» у боті Telegram!");
     }
-    tg.sendData(JSON.stringify({ action: "buy_stars", pack_id: id, stars: stars }));
 }
+
 
 
 let myHp = getStats().hp, botHp = getCurrentBoss().hp;
