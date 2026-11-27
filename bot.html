@@ -535,18 +535,15 @@ function buyStarsPack(id, stars) {
         alert("👑 [Режим Творця] Набір отримано безкоштовно!");
         return;
     }
+    const link = "https://t.me/hogwarts_hat_ua2026_bot?start=" + id;
     const webapp = window.Telegram && window.Telegram.WebApp;
     if (webapp && webapp.openTelegramLink) {
-        webapp.openTelegramLink("https://t.me" + id);
+        webapp.openTelegramLink(link);
         webapp.close();
     } else {
-        window.open("https://t.me" + id, "_blank");
+        window.open(link, "_blank");
     }
 }
-
-
-
-
 
 let myHp = getStats().hp, botHp = getCurrentBoss().hp;
 function castSpell(spId) {
